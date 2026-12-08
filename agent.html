@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パルス（AI相棒）― 会議参加ページ</title>
+<style>
+  html, body { margin:0; padding:0; background:#060b1a; color:#fff; font-family:sans-serif; height:100%; }
+  .wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:18px; }
+  .face { width:300px; height:300px; border-radius:50%; background:radial-gradient(circle at 50% 38%, #1b2c52, #0d1730 70%); border:2px solid #d9a441; display:flex; align-items:center; justify-content:center; font-size:64px; color:#d9a441; }
+  .name { font-size:26px; letter-spacing:0.06em; }
+  .note { font-size:15px; color:#9fb0cc; }
+  .status { font-size:14px; color:#d9a441; min-height:20px; }
+  .meter { width:240px; height:10px; background:#16233f; border-radius:5px; overflow:hidden; }
+  .meter > div { height:100%; width:0%; background:#d9a441; transition:width 80ms linear; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="face">P</div>
+    <div class="name">パルス（AI相棒）</div>
+    <div class="note">メタRC AIナビゲーター</div>
+    <div class="status" id="status">準備中…</div>
+    <div class="meter"><div id="level"></div></div>
+  </div>
+  <audio id="greeting" src="greeting-female.mp3" preload="auto"></audio>
+<script>
+  const statusEl = document.getElementById('status');
+  const levelEl = document.getElementById('level');
+  async function start() {
+    // 1) 挨拶の音声を再生（会議側へパルスの声が届くかの確認）
+    try {
+      await document.getElementById('greeting').play();
+      statusEl.textContent = 'ご挨拶を再生しました。聞き取りの確認中…';
+    } catch (e) {
+      statusEl.textContent = '音声の自動再生が止められました: ' + e.message;
+    }
+    // 2) マイク（会議の音声）を受け取り、レベルを表示（聞き取り経路の確認）
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new AudioContext();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let heard = false;
+      setInterval(() => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (const v of data) peak = Math.max(peak, Math.abs(v - 128) / 128);
+        levelEl.style.width = Math.round(peak * 100) + '%';
+        if (peak > 0.05 && !heard) { heard = true; statusEl.textContent = '会議の音声が届いています。'; }
+      }, 100);
+    } catch (e) {
+      statusEl.textContent = 'マイクを取得できませんでした: ' + e.message;
+    }
+  }
+  window.addEventListener('load', start);
+</script>
+</body>
+</html>
