@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>同席モード試作（本番ではありません）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="proto-badge">同席モード試作</div>
+<div id="progress" aria-hidden="true"></div>
+
+<!-- 営業マン向けの小さな操作（画面の端） -->
+<div id="edge-controls">
+  <button id="btn-pause" type="button">一時停止</button>
+  <button id="btn-resume" type="button" disabled>再開</button>
+  <button id="btn-end" type="button">終了</button>
+  <div id="pause-note" hidden>一時停止中</div>
+</div>
+
+<main id="stage-container">
+
+  <!-- 段0 準備 -->
+  <section class="stage" id="stage-0">
+    <h1>同席モード</h1>
+    <p class="lead">営業マンの準備画面です。お客様の前では操作しません。</p>
+    <div class="prep-box">
+      <label>ルート
+        <select id="prep-route">
+          <option value="invest">投資ルート（地下ラボの説明あり）</option>
+          <option value="custom">注文住宅ルート（地下ラボの説明なし）</option>
+        </select>
+      </label>
+      <label>案件の住所（分かっていれば事前に入力）
+        <input type="text" id="prep-address" placeholder="例：東京都世田谷区三軒茶屋1丁目16番19号">
+      </label>
+      <p class="note">試作用の骨格です。本番のLP・ゲートウェイには接続していません。音声は仮当てです。</p>
+      <button id="btn-to-stage1" class="big-btn" type="button">お客様の画面へ</button>
+    </div>
+  </section>
+
+  <!-- 段1 セットと開始 -->
+  <section class="stage" id="stage-1" hidden>
+    <p class="customer-big">まもなく、声でご説明を始めます。</p>
+    <p class="customer-sub">営業マンが「ご一緒にスマートフォンの声を聞いて頂いてもよろしいですか？」とお聞きし、<br>お客様の「はい」で、開始ボタンを押します。</p>
+    <button id="btn-start" class="big-btn gold" type="button">開始</button>
+  </section>
+
+  <!-- 段2 あいさつと住所 -->
+  <section class="stage" id="stage-2" hidden>
+    <div class="narration" id="narration-2"></div>
+    <div id="address-zone">
+      <p class="status" id="address-status">声で住所をお聞きします…</p>
+      <p class="heard" id="address-heard" hidden></p>
+      <div id="address-input-zone" hidden>
+        <input type="text" id="address-input" placeholder="住所をご入力ください">
+        <button id="btn-address-submit" class="big-btn" type="button">この住所で進む</button>
+        <p class="gate-note" id="address-gate-note" hidden>住所が確認できていません。住所を入れてから進んでください。</p>
+      </div>
+      <button id="btn-address-voice" class="sub-btn" type="button" hidden>声で言い直す</button>
+    </div>
+  </section>
+
+  <!-- 段3 No.4相当プレースホルダ -->
+  <section class="stage" id="stage-3" hidden>
+    <h2>お客様の気持ちを受け取る</h2>
+    <p class="lead">ここに、既存のNo.4ライブ音声が入ります（試作ではプレースホルダ）。</p>
+    <p class="note">本番ゲートウェイへの接続は、試作の置き場所（オリジン）の許可確認が前提のため、段階1では接続していません。詳しくはREADMEの調査結果をご覧ください。</p>
+    <div id="no4-sim">
+      <p class="status" id="no4-count">話した回数：0回（試作用の仮操作で数えます）</p>
+      <button id="btn-no4-talk" class="sub-btn" type="button">話す（試作用の仮操作）</button>
+      <p class="slide-hint" id="slide-hint" hidden>（次の画面は下にスライド）</p>
+      <p class="note" id="no4-next-note" hidden>下へスライド（スワイプ）すると次へ進みます。</p>
+    </div>
+  </section>
+
+  <!-- 段4 地下ラボ説明 -->
+  <section class="stage" id="stage-4" hidden>
+    <h2>地下のミュージックラボ</h2>
+    <div class="narration" id="narration-4"></div>
+    <div class="lab-visual" aria-hidden="true">地下ラボの絵（試作用の仮置き）</div>
+    <button class="big-btn btn-auto-next" id="btn-to-stage5" type="button" hidden>次へ</button>
+  </section>
+
+  <!-- 段5 3つのプラン -->
+  <section class="stage" id="stage-5" hidden>
+    <h2>3つのプラン</h2>
+    <div class="narration" id="narration-5"></div>
+    <div class="plan-cards">
+      <div class="plan-card"><h3>第1希望</h3><p>最大ボリューム・RC造</p><p class="plan-num">数字は実案件のものが入ります</p><div class="plan-img">外観図の場所</div></div>
+      <div class="plan-card"><h3>第2希望</h3><p>地下ラボ＋地上木造</p><p class="plan-num">数字は実案件のものが入ります</p><div class="plan-img">外観図の場所</div></div>
+      <div class="plan-card"><h3>第3希望</h3><p>木造・全室防音</p><p class="plan-num">数字は実案件のものが入ります</p><div class="plan-img">外観図の場所</div></div>
+    </div>
+    <p class="note">無料の段階で見せるのは数字と外観図だけです。平面図は出しません（試作では数字そのものを仮置きにしていません）。</p>
+    <button class="big-btn" id="btn-to-stage6" type="button">次へ</button>
+  </section>
+
+  <!-- 段6 メール登録の約束 -->
+  <section class="stage" id="stage-6" hidden>
+    <h2>メールでお送りします</h2>
+    <div class="narration" id="narration-6"></div>
+    <div class="promise-box">
+      <input type="email" id="email-input" placeholder="メールアドレス">
+      <button id="btn-promise" class="big-btn gold" type="button" disabled>約束して、メールを受け取る</button>
+      <p class="gate-note" id="email-gate-note">メールアドレスを入れてから、お客様ご自身でボタンを押してください。試作のため、実際には送信しません。</p>
+    </div>
+  </section>
+
+  <!-- 段7 締めと引き継ぎ -->
+  <section class="stage" id="stage-7" hidden>
+    <p class="customer-big">ありがとうございました</p>
+    <div class="narration" id="narration-7"></div>
+    <div class="handoff-box">
+      <h3>引き継ぎ（専任の同席エージェントへ）</h3>
+      <p id="handoff-summary">進み具合の記録がここに入ります。</p>
+      <label>次の一手のメモ
+        <input type="text" id="handoff-memo" placeholder="例：次回の約束は来週の同じ時間">
+      </label>
+    </div>
+    <button class="sub-btn" id="btn-restart" type="button">最初に戻る（試作用）</button>
+  </section>
+
+  <!-- 終了画面 -->
+  <section class="stage" id="stage-end" hidden>
+    <p class="customer-big">終了しました</p>
+    <p class="customer-sub">スマートフォンを、営業マンへお渡しください。</p>
+    <button class="sub-btn" id="btn-end-restart" type="button">最初に戻る（試作用）</button>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
